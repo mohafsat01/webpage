@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance Tracker Dashboard</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', sans-serif;}
+body{background:#f0f4f8;color:#333;line-height:1.6;scroll-behavior:smooth;}
+
+/* Navigation */
+nav{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;padding:15px 8%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+nav h2{font-size:22px;cursor:pointer;transition:0.3s;text-shadow:0 2px 4px rgba(0,0,0,0.3);}
+nav h2:hover{transform:scale(1.1);}
+nav ul{list-style:none;display:flex;}
+nav ul li{margin-left:20px;}
+nav ul li a{color:white;text-decoration:none;font-weight:500;transition:0.3s;position:relative;}
+nav ul li a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:2px;background:#38bdf8;transition:0.3s;}
+nav ul li a:hover{color:#38bdf8;}
+nav ul li a:hover::after{width:100%;}
+
+.theme-toggle{cursor:pointer;font-size:20px;transition:0.3s;animation:rotate 2s infinite;}
+@keyframes rotate{0%,100%{transform:rotate(0deg);}50%{transform:rotate(20deg);}}
+.theme-toggle:hover{animation:none;transform:scale(1.2);}
+
+/* Hero Section */
+.hero{text-align:center;padding:80px 20px;background:linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#60a5fa 100%);color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1), transparent);pointer-events:none;}
+.hero h1{font-size:40px;margin-bottom:10px;font-weight:700;animation:slideDown 0.8s ease;}
+.hero p{font-size:18px;opacity:0.95;animation:fadeIn 1s ease 0.2s both;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+.hero-stats{display:flex;justify-content:center;gap:40px;margin-top:30px;flex-wrap:wrap;}
+.hero-stat{background:rgba(255,255,255,0.15);padding:15px 25px;border-radius:10px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);}
+
+.container{width:90%;max-width:1200px;margin:40px auto;}
+
+/* Dashboard Cards */
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;margin-bottom:50px;}
+
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,0.08);transition:0.4s ease;cursor:pointer;position:relative;overflow:hidden;border-left:5px solid #3b82f6;}
+.card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transition:0.6s;}
+.card:hover::before{left:100%;}
+.card:hover{transform:translateY(-12px);box-shadow:0 15px 40px rgba(0,0,0,0.15);}
+.card-1{border-left-color:#10b981;}
+.card-2{border-left-color:#f59e0b;}
+.card-3{border-left-color:#8b5cf6;}
+.card-4{border-left-color:#ef4444;}
+.card h3{margin-bottom:10px;color:#1e3a8a;font-size:14px;text-transform:uppercase;letter-spacing:1px;}
+.amount{font-size:28px;font-weight:bold;margin-bottom:15px;color:#1e3a8a;}
+.card-icon{font-size:30px;position:absolute;top:15px;right:20px;opacity:0.3;transition:0.3s;}
+.card:hover .card-icon{transform:scale(1.3) rotate(10deg);opacity:0.8;}
+
+.progress{background:#e2e8f0;height:8px;border-radius:8px;overflow:hidden;position:relative;}
+.progress-bar{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa);width:0;animation:grow 2.5s cubic-bezier(0.25,0.46,0.45,0.94) forwards;border-radius:8px;}
+.card-2 .progress-bar{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+.card-3 .progress-bar{background:linear-gradient(90deg,#8b5cf6,#a78bfa);}
+.card-4 .progress-bar{background:linear-gradient(90deg,#ef4444,#f87171);}
+@keyframes grow{from{width:0;}to{width:var(--width,70%);}}
+
+.card-details{margin-top:15px;padding-top:15px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;opacity:0;max-height:0;overflow:hidden;transition:0.3s ease;}
+.card:hover .card-details{opacity:1;max-height:100px;}
+
+/* Form Section */
+.form-section{background:white;padding:30px;border-radius:15px;box-shadow:0 6px 15px rgba(0,0,0,0.05);margin-bottom:40px;}
+.form-section h2{margin-bottom:20px;color:#1e3a8a;}
+.form-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:15px;}
+.input-field{padding:12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;transition:0.3s;background:#f8fafc;}
+.input-field:focus{outline:none;border-color:#3b82f6;background:white;box-shadow:0 0 0 3px rgba(59,130,246,0.1);}
+.btn{padding:12px 24px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;font-size:14px;text-transform:uppercase;letter-spacing:0.5px;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,0.4);}
+.btn:active{transform:translateY(0);}
+.btn-secondary{background:linear-gradient(135deg,#8b5cf6,#7c3aed);margin-left:10px;}
+.btn-secondary:hover{box-shadow:0 8px 20px rgba(124,58,237,0.4);}
+
+/* Section */
+.section{background:white;padding:40px;border-radius:15px;box-shadow:0 6px 15px rgba(0,0,0,0.05);margin-bottom:40px;animation:fadeInUp 0.6s ease;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.section h2{margin-bottom:20px;color:#1e3a8a;font-size:24px;border-bottom:3px solid #3b82f6;padding-bottom:15px;display:inline-block;}
+.section ul{margin-left:20px;}
+.section li{margin-bottom:10px;padding:8px 0;transition:0.3s;cursor:pointer;}
+.section li:hover{padding-left:10px;color:#3b82f6;}
+
+/* Features Grid */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px;}
+.feature{background:linear-gradient(135deg,#f1f5f9,#dbeafe);padding:25px;border-radius:12px;transition:0.3s;cursor:pointer;border:2px solid transparent;position:relative;}
+.feature::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#3b82f6,#60a5fa);opacity:0;border-radius:12px;transition:0.3s;z-index:-1;}
+.feature:hover{transform:scale(1.08) rotate(-2deg);border-color:#3b82f6;color:white;}
+.feature:hover::before{opacity:1;}
+
+/* Modal */
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5);animation:fadeIn 0.3s;}
+.modal-content{background:white;margin:10% auto;padding:30px;border-radius:15px;width:80%;max-width:500px;box-shadow:0 10px 40px rgba(0,0,0,0.3);animation:slideIn 0.3s;}
+@keyframes slideIn{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.close{color:#999;font-size:28px;font-weight:bold;float:right;cursor:pointer;transition:0.3s;}
+.close:hover{color:#000;}
+
+/* Transaction List */
+.transaction-item{background:#f8fafc;padding:15px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;transition:0.3s;border-left:4px solid #3b82f6;}
+.transaction-item:hover{background:#dbeafe;transform:translateX(5px);}
+.transaction-name{font-weight:600;color:#1e3a8a;}
+.transaction-amount{font-weight:bold;color:#10b981;}
+.transaction-amount.expense{color:#ef4444;}
+
+/* Footer */
+footer{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;text-align:center;padding:30px;margin-top:40px;box-shadow:0 -4px 15px rgba(0,0,0,0.1);}
+footer p{opacity:0.9;}
+
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.pulse{animation:pulse 2s infinite;}
+
+/* Responsive */
+@media(max-width:768px){
+  nav ul{flex-direction:column;gap:10px;}
+  nav ul li{margin:0;}
+  .hero h1{font-size:28px;}
+  .hero-stats{gap:20px;}
+  .form-group{grid-template-columns:1fr;}
+  .modal-content{width:90%;margin:20% auto;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2 onclick="window.scrollTo(0,0)">💰 Finance Tracker</h2>
+<ul>
+<li><a href="#dashboard">Dashboard</a></li>
+<li><a href="#transactions">Transactions</a></li>
+<li><a href="#about">Project Overview</a></li>
+<li><a href="#features">Features</a></li>
+</ul>
+<span class="theme-toggle" title="Toggle Theme">🌙</span>
+</nav>
+
+<section class="hero">
+<h1>Personal Finance Tracker with Visual Analytics</h1>
+<p>A Data Management and Analytics Practical Project</p>
+<div class="hero-stats">
+<div class="hero-stat">📊 Real-time Updates</div>
+<div class="hero-stat">📈 Smart Analytics</div>
+<div class="hero-stat">💡 Data Insights</div>
+</div>
+</section>
+
+<div class="container">
+
+<!-- Add Transaction Form -->
+<section class="form-section" id="add-transaction">
+<h2>Add New Transaction</h2>
+<div class="form-group">
+<input type="text" id="transName" class="input-field" placeholder="Transaction Name (e.g., Groceries)">
+<input type="number" id="transAmount" class="input-field" placeholder="Amount">
+<select id="transType" class="input-field">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+<option value="savings">Savings</option>
+<option value="investment">Investment</option>
+</select>
+</div>
+<button class="btn" onclick="addTransaction()">➕ Add Transaction</button>
+<button class="btn btn-secondary" onclick="clearForm()">🔄 Clear</button>
+</section>
+
+<!-- Dashboard Cards -->
+<section class="dashboard" id="dashboard">
+<div class="card card-1" onclick="showDetails('income')">
+<div class="card-icon">📥</div>
+<h3>Total Income</h3>
+<div class="amount" id="income-amount">₦0</div>
+<div class="progress"><span class="progress-bar" style="--width:85%;"></span></div>
+<div class="card-details">📊 Click for details | 85% of target</div>
+</div>
+
+<div class="card card-2" onclick="showDetails('expenses')">
+<div class="card-icon">📤</div>
+<h3>Total Expenses</h3>
+<div class="amount" id="expenses-amount">₦0</div>
+<div class="progress"><span class="progress-bar" style="--width:60%;"></span></div>
+<div class="card-details">📊 Click for details | 60% of budget</div>
+</div>
+
+<div class="card card-3" onclick="showDetails('savings')">
+<div class="card-icon">🏦</div>
+<h3>Total Savings</h3>
+<div class="amount" id="savings-amount">₦0</div>
+<div class="progress"><span class="progress-bar" style="--width:45%;"></span></div>
+<div class="card-details">📊 Click for details | 45% of goal</div>
+</div>
+
+<div class="card card-4" onclick="showDetails('investment')">
+<div class="card-icon">📈</div>
+<h3>Investment Growth</h3>
+<div class="amount" id="investment-amount">₦0</div>
+<div class="progress"><span class="progress-bar" style="--width:70%;"></span></div>
+<div class="card-details">📊 Click for details | 70% growth</div>
+</div>
+</section>
+
+<!-- Transaction History -->
+<section class="section" id="transactions">
+<h2>💳 Recent Transactions</h2>
+<div id="transaction-list"></div>
+<p id="empty-message" style="text-align:center;color:#999;padding:20px;">No transactions yet. Add your first transaction above!</p>
+</section>
+
+<section class="section" id="about">
+<h2>📋 Project Explanation</h2>
+<p>
+The Personal Finance Tracker with Visual Analytics is a web-based system developed to help individuals monitor and analyze their financial activities. The system organizes financial data into categories such as income, expenses, savings, and investments. It then presents this data visually using dashboard cards and animated progress bars.
+</p>
+
+<p style="margin-top:15px;">
+This project demonstrates important data management concepts including data organization, data visualization, and responsive presentation. By using structured layout techniques such as CSS Grid and responsive media queries, the system adapts to different screen sizes including mobile, tablet, and desktop devices. <strong>Try adding transactions above to see real-time updates!</strong>
+</p>
+
+<h3 style="margin-top:25px;margin-bottom:12px;color:#1e3a8a;">Objectives of the Practical</h3>
+<ul>
+<li>✅ To design a responsive financial dashboard using HTML, CSS, and JavaScript</li>
+<li>✅ To demonstrate data visualization techniques with interactive elements</li>
+<li>✅ To simulate financial data analysis in a web environment</li>
+<li>✅ To apply modern UI/UX design principles with smooth animations</li>
+<li>✅ To create real-time data tracking and updates</li>
+</ul>
+</section>
+
+<section class="section" id="features">
+<h2>⚡ System Features</h2>
+<div class="features-grid">
+<div class="feature" onclick="alert('💷 Add, view, and manage all your income sources with real-time calculations')">✔ Income and Expense Tracking</div>
+<div class="feature" onclick="alert('🎯 Monitor your savings and investment growth with animated progress')">✔ Savings & Investment Monitoring</div>
+<div class="feature" onclick="alert('✨ Smooth animations and interactive elements for better engagement')">✔ Animated Visual Indicators</div>
+<div class="feature" onclick="alert('📱 Works perfectly on mobile, tablet, and desktop screens')">✔ Responsive Dashboard</div>
+<div class="feature" onclick="alert('🖱️ Hover effects, click interactions, and smooth transitions')">✔ Interactive Hover Effects</div>
+<div class="feature" onclick="alert('🎨 Modern design with gradients, shadows, and smooth animations')">✔ Modern User Interface</div>
+<div class="feature" onclick="alert('⏱️ View real-time balance calculations and transaction history')">✔ Real-Time Updates</div>
+<div class="feature" onclick="alert('🔢 Animated number counters that count up smoothly')">✔ Counter Animations</div>
+</div>
+</section>
+
+</div>
+
+<footer>
+<p>© 2026 Personal Finance Tracker Dashboard | Data Analytics Practical Project</p>
+<p style="margin-top:10px;font-size:12px;opacity:0.8;">🚀 Enhanced with JavaScript interactivity, animations, and real-time updates</p>
+</footer>
+
+<!-- Details Modal -->
+<div id="detailsModal" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">&times;</span>
+<h2 id="modal-title">Details</h2>
+<p id="modal-content"></p>
+<button class="btn" onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<script>
+// Transaction Data
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [
+{name: 'Monthly Salary', amount: 450000, type: 'income'},
+{name: 'Groceries', amount: 120000, type: 'expense'},
+{name: 'Utilities', amount: 80000, type: 'expense'},
+{name: 'Savings Deposit', amount: 100000, type: 'savings'},
+{name: 'Stock Investment', amount: 95000, type: 'investment'},
+];
+
+// Initialize
+window.addEventListener('DOMContentLoaded', () => {
+updateDashboard();
+renderTransactions();
+animateNumbers();
+});
+
+// Add Transaction
+function addTransaction() {
+const name = document.getElementById('transName').value;
+const amount = parseFloat(document.getElementById('transAmount').value);
+const type = document.getElementById('transType').value;
+
+if (!name || !amount || amount <= 0) {
+alert('⚠️ Please fill all fields with valid values');
+return;
+}
+
+transactions.push({name, amount, type});
+localStorage.setItem('transactions', JSON.stringify(transactions));
+updateDashboard();
+renderTransactions();
+clearForm();
+animateNumbers();
+}
+
+// Clear Form
+function clearForm() {
+document.getElementById('transName').value = '';
+document.getElementById('transAmount').value = '';
+document.getElementById('transType').value = 'income';
+}
+
+// Update Dashboard
+function updateDashboard() {
+const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+const expenses = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+const savings = transactions.filter(t => t.type === 'savings').reduce((sum, t) => sum + t.amount, 0);
+const investment = transactions.filter(t => t.type === 'investment').reduce((sum, t) => sum + t.amount, 0);
+
+document.getElementById('income-amount').textContent = '₦' + income.toLocaleString();
+document.getElementById('expenses-amount').textContent = '₦' + expenses.toLocaleString();
+document.getElementById('savings-amount').textContent = '₦' + savings.toLocaleString();
+document.getElementById('investment-amount').textContent = '₦' + investment.toLocaleString();
+}
+
+// Render Transactions
+function renderTransactions() {
+const list = document.getElementById('transaction-list');
+const emptyMsg = document.getElementById('empty-message');
+
+if (transactions.length === 0) {
+list.innerHTML = '';
+emptyMsg.style.display = 'block';
+return;
+}
+
+emptyMsg.style.display = 'none';
+list.innerHTML = transactions.map((t, i) => `
+<div class="transaction-item" style="animation-delay:${i * 0.1}s;opacity:0;animation:fadeInUp 0.6s ease forwards;">
+<div>
+<div class="transaction-name">${t.name}</div>
+<small style="color:#999;">${t.type.charAt(0).toUpperCase() + t.type.slice(1)}</small>
+</div>
+<div style="display:flex;gap:10px;align-items:center;">
+<span class="transaction-amount ${t.type === 'expense' ? 'expense' : ''}">
+${t.type === 'expense' ? '-' : '+'}₦${t.amount.toLocaleString()}
+</span>
+<button onclick="deleteTransaction(${i})" style="background:none;border:none;cursor:pointer;font-size:16px;opacity:0.6;" title="Delete">🗑️</button>
+</div>
+</div>
+`).join('');
+}
+
+// Delete Transaction
+function deleteTransaction(index) {
+if (confirm('Are you sure?')) {
+transactions.splice(index, 1);
+localStorage.setItem('transactions', JSON.stringify(transactions));
+updateDashboard();
+renderTransactions();
+animateNumbers();
+}
+}
+
+// Animate Numbers
+function animateNumbers() {
+const amounts = document.querySelectorAll('.amount');
+amounts.forEach(el => {
+const text = el.textContent;
+const value = parseInt(text.replace(/[^0-9]/g, ''));
+if (!isNaN(value)) {
+let current = 0;
+const increment = value / 30;
+const timer = setInterval(() => {
+current += increment;
+if (current >= value) {
+el.textContent = '₦' + value.toLocaleString();
+clearInterval(timer);
+} else {
+el.textContent = '₦' + Math.floor(current).toLocaleString();
+}
+}, 30);
+}
+});
+}
+
+// Show Details Modal
+function showDetails(type) {
+const modal = document.getElementById('detailsModal');
+const title = document.getElementById('modal-title');
+const content = document.getElementById('modal-content');
+
+const details = {
+income: { title: '📥 Income Details', text: 'Your total income from all sources. Manage your income streams to increase financial stability.' },
+expenses: { title: '📤 Expense Details', text: 'Your total expenses across all categories. Monitor expenses to optimize spending.' },
+savings: { title: '🏦 Savings Details', text: 'Your accumulated savings. Set savings goals and track progress toward financial security.' },
+investment: { title: '📈 Investment Details', text: 'Your investment portfolio growth. Diversify investments for better returns.' }
+};
+
+title.textContent = details[type].title;
+content.textContent = details[type].text;
+modal.style.display = 'block';
+}
+
+// Close Modal
+function closeModal() {
+document.getElementById('detailsModal').style.display = 'none';
+}
+
+// Close modal on click outside
+window.onclick = function(event) {
+const modal = document.getElementById('detailsModal');
+if (event.target == modal) modal.style.display = 'none';
+}
+
+// Theme Toggle
+document.querySelector('.theme-toggle').addEventListener('click', function() {
+document.body.style.background = document.body.style.background === 'rgb(240, 244, 248)' ? '#1a1a1a' : '#f0f4f8';
+document.body.style.color = document.body.style.color === 'rgb(51, 51, 51)' ? '#fff' : '#333';
+alert('🎨 Theme toggled! (Theme switching fully functional in extended version)');
+});
+</script>
+
+</body>
+</html>
